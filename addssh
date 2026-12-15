@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+read -rp "Alias (Host): " alias
+read -rp "HostName(IP): " hostname
+read -rp "User: " user
+read -rp "Port: " port
+
+bloque=$(
+    printf '\nHost %s\n' "$alias"
+    printf '    HostName %s\n' "$hostname"
+    [[ -n "$user" ]] && printf '    User %s\n' "$user"
+    [[ -n "$port" ]] && printf '    Port %s\n' "$port"
+)
+
+printf '%s\n' "$bloque"
+
+read -rp "¿Añadir a ~/.ssh/config? [s/N]: " resp
+if [[ "$resp" == [sS] ]]; then
+    printf '%s\n' "$bloque" >> ~/.ssh/config
+    echo "Host añadido"
+else
+    echo "Cancelado"
+fi

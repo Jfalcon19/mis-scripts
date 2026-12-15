@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# snapkvm - crea snapshots internas de VMs KVM
+# Uso: snapkvm
+
+URI="qemu:///system"
+
+# Guardar las VMs en un array (sin líneas vacías)
+mapfile -t vms < <(virsh -c "$URI" list --all --name | grep .)
+
+# Menú numerado para elegir la VM
+PS3="Elige una VM (número): "
+select vm in "${vms[@]}"; do
+    [[ -n "$vm" ]] && break
+    echo "Número no válido"
+done
+
+# Comprobar que la VM existe (protección extra)
+if ! virsh -c "$URI" dominfo "$vm" &> /dev/null; then
+    echo "Error: la VM '$vm' no existe" >&2
+    exit 1
+fi
+
+read -rp "Nombre de la snapshot: " snap
+read -rp "Descripción: " desc
+
+if [[ -z "$snap" ]]; then
+    echo "Error: el nombre de la snapshot es obligatorio" >&2
+    exit 1
+fi
+
+# Resumen antes de confirmar
+printf '\nVM:          %s\n' "$vm"
+printf 'Snapshot:    %s\n' "$snap"
+printf 'Descripción: %s\n\n' "$desc"
+
+read -rp "¿Crear snapshot? [s/N]: " resp
+
+if [[ "$resp" == [sS] ]]; then
+    virsh -c "$URI" snapshot-create-as "$vm" "$snap" --description "$desc" --atomic
+else
+    echo "Cancelado"
+fi

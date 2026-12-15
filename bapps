@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+mapfile -t progs < <(find ~/bin -maxdepth 1 -type f -executable ! -name bapps -printf '%f\n')
+
+PS3="Elije un número: "
+select prog in "${progs[@]}"; do
+	[[ -n "$prog" ]] && break
+	echo "Nombre no válido"
+done
+
+echo "Has elegido: $prog"
