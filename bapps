@@ -5,7 +5,7 @@ mapfile -t progs < <(find ~/bin -maxdepth 1 -type f -executable ! -name bapps -p
 PS3="Elije un número: "
 select prog in "${progs[@]}"; do
 	[[ -n "$prog" ]] && break
-	echo "Nombre no válido"
+	echo "Número no válido"
 done
 
-echo "Has elegido: $prog"
+"$prog"
